@@ -58,7 +58,7 @@ esac
 # wants, where before this change the banner was a full backup copy of the rule text.
 case "$ROLE" in
   planner) FRAMING='Planning: the injected sota-numerics planner fragment carries the Alternatives Considered rules the blocking plan:post gate enforces.' ;;
-  executor) FRAMING='Executing: the injected sota-numerics executor fragment carries the numerical-stability, efficiency and quiet-output rules.' ;;
+  executor) FRAMING='Executing: the injected sota-numerics executor fragment carries the rules.' ;;
   verifier) FRAMING='Verifying: the injected sota-numerics verifier fragment carries the review items; they are findings, not blockers.' ;;
   *) FRAMING='SOTA/efficiency/numerical-stability steering: prefer mathematically correct, precision-preserving, well-cited mechanism choices.' ;;
 esac
