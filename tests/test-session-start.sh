@@ -156,6 +156,7 @@ mk_scratch '{"sota-numerics": {"enabled": true}}'
 OUT="$(CLAUDE_PLUGIN_ROOT="$PLUGIN_DIR" bash "$SCRIPT" executor)"
 run_and_cleanup
 echo "$OUT" | grep -q 'executor fragment' || fail "case3b: executor framing line missing"
+echo "$OUT" | grep -q 'carries the rules' || fail "case3b: executor framing enumerates rules"
 pass "case3b: ROLE=executor framing"
 
 # --- Case 3c: ROLE=verifier -> verifier framing ---
