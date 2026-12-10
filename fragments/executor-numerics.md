@@ -1,4 +1,5 @@
 Derive numeric parameters (tolerances, iteration counts, thresholds, learning rates) from first principles or the problem's actual scale, not by tuning a value until a test happens to pass.
+Bound every iterative solver or convergence loop, and report non-convergence (cap reached or solver failure status) as an error, never as a converged result.
 Prefer numerically stable formulations over merely convenient ones — reformulate to avoid catastrophic cancellation (subtracting nearly-equal large quantities) and avoid letting rounding error propagate silently through a chain of operations.
 Where efficiency and simplicity conflict, favour efficiency and name the simplicity given up.
 Treat the emitted code as complete and unambiguous at the point of use: write every branch the caller can reach, give every argument the code accepts a defined meaning, and name a value the caller must supply rather than defaulting it silently.
