@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 (2026-12-10)
+
+Fragments:
+- Executor: iterative solvers and convergence loops are bounded, and non-convergence is an error. Profile before optimising; a speed gain needs 3 or more runs per side and a median gap above the larger run-to-run range.
+- Verifier: also flags a loosened test tolerance or a rewritten expected value, and an unchecked solver status.
+- Verifier and ship:pre share one evidence bar: speed gains as above, precision claims need a measurement or a cited source.
+- The fragments no longer name a skill that target systems may not have.
+
+Hooks:
+- The executor role banner no longer lists rule groups; the list had drifted from the fragment.
+
 ## 0.2.3 (2026-10-11)
 
 Hooks:
