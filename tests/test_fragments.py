@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Fixed set of author-side skills.
 AUTHOR_SKILL = re.compile(r"ponytail|kaizen|good-code|caveman", re.IGNORECASE)
 
 
@@ -17,11 +18,12 @@ class FragmentsAreSelfContained(unittest.TestCase):
         injected = [f.read_text(encoding="utf-8") for f in fragments] + banners
         self.assertEqual([m for text in injected for m in AUTHOR_SKILL.findall(text)], [])
 
-    def test_verifier_and_ship_share_the_speed_claim_bar(self):
-        # Separate agents: neither sees the other's fragment.
-        for name in ("verifier-precision.md", "ship-precision-advisory.md"):
+    def test_executor_verifier_and_ship_share_the_speed_claim_bar(self):
+        # Separate agents: none sees another's fragment.
+        for name in ("executor-numerics.md", "verifier-precision.md", "ship-precision-advisory.md"):
             text = (ROOT / "fragments" / name).read_text(encoding="utf-8")
             self.assertIn("3 or more runs per side", text, name)
+            self.assertRegex(text, r"larger (of the two )?run-to-run range", name)
 
 
 if __name__ == "__main__":
