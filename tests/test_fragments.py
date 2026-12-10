@@ -17,6 +17,12 @@ class FragmentsAreSelfContained(unittest.TestCase):
         injected = [f.read_text(encoding="utf-8") for f in fragments] + banners
         self.assertEqual([m for text in injected for m in AUTHOR_SKILL.findall(text)], [])
 
+    def test_verifier_and_ship_share_the_speed_claim_bar(self):
+        # Separate agents: neither sees the other's fragment.
+        for name in ("verifier-precision.md", "ship-precision-advisory.md"):
+            text = (ROOT / "fragments" / name).read_text(encoding="utf-8")
+            self.assertIn("3 or more runs per side", text, name)
+
 
 if __name__ == "__main__":
     unittest.main()
