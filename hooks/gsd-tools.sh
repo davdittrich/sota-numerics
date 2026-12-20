@@ -29,3 +29,4 @@ gsd_tools() {
   [ "${#_GSD_TOOLS_ARGS[@]}" -gt 0 ] || return 127
   "${_GSD_TOOLS_ARGS[@]}" "$@"
 }
+[ "${BASH_SOURCE[0]:-}" != "$0" ] || gsd_tools "$@"

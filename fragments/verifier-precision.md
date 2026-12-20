@@ -1,4 +1,4 @@
-Report each item below as a finding; this capability declares no gate at execute:wave:post.
+Report each item below as a finding; this capability declares no gate at execute:post.
 Confirm the mechanism the plan justified in its Alternatives Considered section is the mechanism that actually shipped — flag a divergence even if the code works.
 Flag silent scope or precision reductions: a formula quietly simplified, an edge case quietly dropped, a stable algorithm quietly swapped for an unstable shortcut, a test tolerance loosened or an expected value rewritten without showing the old one was wrong.
 Flag a hardcoded constant standing in for a value that should be derived from first principles or measured; a speed, efficiency or overhead claim ("zero overhead") that no recorded measurement backs; a speed gain without 3 or more runs per side and a median gap above the larger run-to-run range; and a precision claim ("negligible error") that no measurement or cited source backs.

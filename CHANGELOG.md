@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 (2026-12-20)
+
+Fragments:
+- The verifier rules move from `execute:wave:post` to `execute:post`, the only point where gsd-core delivers verifier contributions; before this they never reached the verifier. Delivery needs gsd-core 1.23.0 or newer; `engines.gsd` stays `>=1.16.0`.
+
+Hooks:
+- SessionStart auto-install no longer fails with "gsd-tools not found" when a `BASH_ENV` file re-execs `bash -c` and drops the arguments. `gsd-tools.sh` now runs as a script.
+
 ## 0.3.0 (2026-12-10)
 
 Fragments:

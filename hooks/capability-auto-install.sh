@@ -235,11 +235,6 @@ elif [ "$TRACKED" -ne 1 ] && unverifiable_repo; then
   exit 0
 fi
 
-# gsd_tools() is sourced inside the timed child so nothing outside the timeout
-# runs before the install decision. A missing hooks/gsd-tools.sh leaves it
-# undefined: exit 127, no sidecar, retry (case L2). Sourcing in the child
-# keeps the resolver's BASH_SOURCE fallback on the real file.
-
 # A directory copy and a JSON write behind one `node` start: seconds. 60 is a
 # loose bound for a cold start on a loaded or network-mounted home. The
 # invocation and the message both read it, so they cannot drift.
@@ -255,11 +250,6 @@ for _t in timeout gtimeout; do
   else _TIMEOUT=("$_t" "$INSTALL_TIMEOUT"); fi
   break
 done
-
-# gsd_tools is a shell function, so run it inside `bash -c`; PLUGIN_ROOT and
-# BUNDLE_DIR arrive as $1/$2 so neither must survive quoting twice; $3, when
-# present, is --yes.
-_INSTALL_CHILD='[ -f "$1/hooks/gsd-tools.sh" ] && . "$1/hooks/gsd-tools.sh"; gsd_tools capability install "$2" --scope global "${@:3}"'
 
 # Consent: --yes only for a declarative bundle. gsd-core counts hooks, commands,
 # mcpServers and a reviewer lane as executable surfaces (capability-trust
@@ -279,7 +269,11 @@ process.exit(arr(m.hooks) || arr(m.commands) || arr(m.mcpServers) || obj(m.mcpSe
 # "${_TIMEOUT[@]+...}" form is deliberate: a bare empty array aborts under
 # `set -u` on bash 3.2 (macOS). </dev/null: a consent prompt must never read
 # the session's stdin and block startup (case X4).
-"${_TIMEOUT[@]+"${_TIMEOUT[@]}"}" bash -c "$_INSTALL_CHILD" _ "$PLUGIN_ROOT" "$BUNDLE_DIR" "${_YES[@]+"${_YES[@]}"}" </dev/null >/dev/null 2>&1
+#
+# gsd-tools.sh runs as a script, not through `bash -c`: a BASH_ENV shim that
+# re-execs `bash -c` drops positional parameters (case L5). A missing file exits
+# 127: no sidecar, retry (case L2).
+"${_TIMEOUT[@]+"${_TIMEOUT[@]}"}" bash "$PLUGIN_ROOT/hooks/gsd-tools.sh" capability install "$BUNDLE_DIR" --scope global "${_YES[@]+"${_YES[@]}"}" </dev/null >/dev/null 2>&1
 INSTALL_STATUS=$?
 
 # Without --yes gsd-core discloses the executable surfaces and stops. Write no

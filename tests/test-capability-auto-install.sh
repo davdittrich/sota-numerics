@@ -199,7 +199,7 @@ new_sandbox() {
   export HOME="$SB/home" GIT_CONFIG_GLOBAL=/dev/null
   mkdir -p "$BUNDLE/scripts" "$BUNDLE/fragments" "$SB/home" "$SB/bin" "$ROOT/hooks"
   # A plugin root ships hooks/gsd-tools.sh next to the hook, and the hook
-  # sources it for the gsd_tools resolver. A sandbox root without it is a shape
+  # runs it for the gsd_tools resolver. A sandbox root without it is a shape
   # that cannot occur in an installed plugin, so every root gets it; case L2
   # removes it on purpose to pin what happens when it is missing.
   cp "$REPO_ROOT/hooks/gsd-tools.sh" "$ROOT/hooks/gsd-tools.sh"
@@ -1080,7 +1080,7 @@ L1_DUPES="$(grep -l '_GSD_TOOLS_ARGS_SET' "$REPO_ROOT"/hooks/*.sh | grep -v '/gs
 pass "L1: the gsd_tools resolver is defined only in hooks/gsd-tools.sh"
 
 # --- L2: a plugin root missing hooks/gsd-tools.sh fails closed and retries ---
-# The cost of sourcing instead of inlining, pinned so it stays a decision. Both
+# The cost of a separate resolver file instead of inlining, pinned so it stays a decision. Both
 # files ship from the same directory of the same repo, so a root missing one is
 # a broken install rather than a supported configuration -- but it must say so
 # and leave no sidecar, not install silently or write a hash that suppresses the
@@ -1090,7 +1090,7 @@ new_sandbox l2
 rm -f "$ROOT/hooks/gsd-tools.sh"
 [ -x "$SB/bin/gsd-tools" ] || fail "L2: precondition -- the PATH stub should still be there"
 run_hook
-[ "$(installs)" = 0 ] || fail "L2: installed without the resolver it sources"
+[ "$(installs)" = 0 ] || fail "L2: installed without the resolver it runs"
 err_has "gsd-tools not found" || fail "L2: wrong message (err: $(cat "$SB/err"))"
 [ ! -f "$(sidecar)" ] || fail "L2: wrote the sidecar, so the next session would not retry"
 pass "L2: a plugin root missing hooks/gsd-tools.sh says so and leaves no sidecar"
@@ -1163,6 +1163,19 @@ run_hook
 [ "$(installs)" = 1 ] || fail "L4: a host with no timeout binary did not install ($(installs) installs)"
 [ -f "$(sidecar)" ] || fail "L4: a host with no timeout binary wrote no sidecar"
 pass "L4: a host with no timeout or gtimeout still installs, unbounded"
+
+# --- L5: a BASH_ENV shim that re-execs `bash -c` must not lose the arguments ---
+# Such a shim passes only the command string on, so a child that takes its paths
+# as positional parameters runs with none.
+new_sandbox l5
+cat > "$SB/bashenv" <<'SHIM'
+[ -n "${BASH_EXECUTION_STRING:-}" ] && [ -z "${_REEXEC:-}" ] && { export _REEXEC=1; exec bash -c "$BASH_EXECUTION_STRING"; }
+SHIM
+BASH_ENV="$SB/bashenv" run_hook
+_rc=$?
+[ "$_rc" -eq 0 ] || fail "L5: hook exited $_rc"
+[ "$(installs)" = 1 ] || fail "L5: a re-exec shim blocked the install (err: $(cat "$SB/err"))"
+pass "L5: the install survives a BASH_ENV re-exec shim"
 
 # --- M1: a failing install reports it and records no sidecar ---
 new_sandbox m1
